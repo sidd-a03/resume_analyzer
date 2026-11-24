@@ -1,5 +1,6 @@
 import { BlockList, isIPv4, isIPv6 } from 'node:net';
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { normalizeIp } from './network.js';
 
 
 const LIST_BASE = 'https://raw.githubusercontent.com/X4BNet/lists_vpn/main/output';
@@ -27,8 +28,8 @@ export class IpReputationService implements OnModuleInit, OnModuleDestroy {
     }
 
     isHostingOrVpn(ip: string | undefined) {
-        if (!ip || !this.blockList) return false;
-        const address = ip.startsWith('::ffff:') ? ip.slice(7) : ip;
+        const address = normalizeIp(ip);
+        if (!address || !this.blockList) return false;
         if (isIPv4(address)) return this.blockList.check(address, 'ipv4');
         if (isIPv6(address)) return this.blockList.check(address, 'ipv6');
         return false;
