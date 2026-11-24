@@ -29,8 +29,8 @@ export const envSchema = z.object({
 
     TURNSTILE_SECRET_KEY: required,
 
-    RAZORPAY_KEY_ID: optional,
-    RAZORPAY_KEY_SECRET: optional,
+    RAZORPAY_KEY_ID: required,
+    RAZORPAY_KEY_SECRET: required,
 
     RISK_HASH_SECRET: z.string().min(32, 'must be at least 32 characters'),
     WELCOME_DAILY_CAP: z.coerce.number().int().nonnegative().default(200),
