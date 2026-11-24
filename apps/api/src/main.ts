@@ -4,7 +4,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { ConfigService } from '@nestjs/config';
 import type { AppConfig } from './config/configuration.js';
-import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { Logger, StandardSchemaValidationPipe } from '@nestjs/common';
 import { CacheControlMiddleware } from './common/middleware/cache-control/cache-control.middleware.js';
 
 async function bootstrap() {
@@ -30,6 +30,9 @@ async function bootstrap() {
 
   const trustProxy = config.get('trustProxy', { infer: true })
   if (trustProxy) app.set('trust proxy', /^\d+$/.test(trustProxy) ? Number(trustProxy) : trustProxy)
+  else if (config.getOrThrow('nodeEnv', { infer: true }) === 'production') {
+    new Logger('Bootstrap').warn('TRUST_PROXY is not set. If the API runs behind a proxy or load balancer, set it (e.g. TRUST_PROXY=1).')
+  }
 
   app.setGlobalPrefix("api", { exclude: ['/api/auth/{*path}'] })
 
