@@ -5,15 +5,21 @@ import { Prisma } from '@repo/database';
 import { WELCOME_CREDITS } from '@repo/validation';
 import { PrismaService } from '../common/prisma/prisma.service.js';
 import { IpReputationService } from '../common/risk/ip-reputation.service.js';
+import { clientNetwork, type ClientNetwork } from '../common/risk/network.js';
 import type { AppConfig } from '../config/configuration.js';
 
 const GITHUB_MIN_AGE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-type Signal = 'identity_reused' | 'device_reused' | 'hosting_ip' | 'new_github_account' | 'daily_cap';
+const NETWORK_DAILY_LIMIT: Record<ClientNetwork['kind'], number> = { ipv6: 2, ipv4: 10 };
+
+type Signal = 'identity_reused' | 'device_reused' | 'hosting_ip' | 'new_github_account' | 'network_busy' | 'daily_cap';
+
+const PRIORITY: Signal[] = ['hosting_ip', 'identity_reused', 'device_reused', 'new_github_account', 'network_busy', 'daily_cap'];
 
 const MESSAGES: Partial<Record<Signal, string>> = {
     hosting_ip: 'Welcome credits can’t be claimed over a VPN or proxy. Turn it off and try again.',
+    network_busy: 'A few welcome credits were already claimed on your network today. Try again tomorrow.',
     daily_cap: 'Today’s welcome credits are all claimed. Try again tomorrow.',
 };
 const NOT_ELIGIBLE = 'This account isn’t eligible for the welcome credit.';
@@ -46,9 +52,11 @@ export class WelcomeService {
 
         const identityHashes = accounts.map((a) => this.hash(`${a.providerId}:${a.accountId}`));
         const deviceHash = this.hash(`device:${deviceId}`);
-        const ipHash = ip ? this.hash(`ip:${ip}`) : null;
+        // Hash the network, not the exact address: see clientNetwork() for why
+        const network = clientNetwork(ip);
+        const ipHash = network ? this.hash(`net:${network.key}`) : null;
 
-        const signals = await this.riskSignals(userId, accounts, identityHashes, deviceHash, ip);
+        const signals = await this.riskSignals(userId, accounts, identityHashes, deviceHash, ip, network, ipHash);
 
         if (signals.length > 0) {
             this.logger.warn(`Welcome credit denied for ${userId}: ${signals.join(', ')}`);
@@ -102,9 +110,12 @@ export class WelcomeService {
         identityHashes: string[],
         deviceHash: string,
         ip: string | undefined,
+        network: ClientNetwork | null,
+        ipHash: string | null,
     ) {
         const signals: Signal[] = [];
-        const [identityReuse, deviceReuse, claimedToday, githubAgeDays] = await Promise.all([
+        const since = new Date(Date.now() - DAY_MS);
+        const [identityReuse, deviceReuse, claimedToday, claimedOnNetwork, githubAgeDays] = await Promise.all([
 
             this.prisma.welcomeClaim.findFirst({ 
                 where: { 
@@ -126,9 +137,18 @@ export class WelcomeService {
 
             this.prisma.welcomeClaim.count({ 
                 where: { 
-                    claimedAt: { gte: new Date(Date.now() - DAY_MS) } 
+                    claimedAt: { gte: since } 
                 } 
             }),
+
+            ipHash
+                ? this.prisma.welcomeClaim.count({
+                    where: {
+                        ipHash,
+                        claimedAt: { gte: since },
+                    },
+                })
+                : 0,
 
             this.githubAgeDays(accounts),
         ]);
@@ -139,9 +159,12 @@ export class WelcomeService {
         if (this.ipReputation.isHostingOrVpn(ip)) signals.push('hosting_ip');
 
         if (githubAgeDays !== null && githubAgeDays < GITHUB_MIN_AGE_DAYS) signals.push('new_github_account');
+
+        if (network && claimedOnNetwork >= NETWORK_DAILY_LIMIT[network.kind]) signals.push('network_busy');
+        
         if (claimedToday >= this.dailyCap) signals.push('daily_cap');
 
-        return signals.sort((a, b) => Number(b === 'hosting_ip') - Number(a === 'hosting_ip'));
+        return signals.sort((a, b) => PRIORITY.indexOf(a) - PRIORITY.indexOf(b));
     }
 
     private async githubAgeDays(accounts: { providerId: string; accountId: string }[]) {
