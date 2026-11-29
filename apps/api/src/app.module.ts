@@ -17,6 +17,7 @@ import { UploadsModule } from './uploads/uploads.module.js';
 import { ResumesModule } from './resumes/resumes.module.js';
 import { AnalysesModule } from './analyses/analyses.module.js';
 import { PricingModule } from './pricing/pricing.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { BullModule } from '@nestjs/bullmq';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -66,6 +67,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AnalysesModule,
 
     PricingModule,
+
+    PaymentsModule,
 
   ],
   controllers: [AppController],
