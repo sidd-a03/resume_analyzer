@@ -10,7 +10,8 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from "@/compone
 import { useMediaQuery } from "@/hooks/use-media-query"
 
 type AuthDialogContextValue = {
-  openAuth: () => void
+  /** `callbackPath`: where to land after signing in (default /dashboard), e.g. back to the pack they picked */
+  openAuth: (options?: { callbackPath?: string }) => void
 }
 
 const AuthDialogContext = createContext<AuthDialogContextValue | null>(null)
@@ -46,17 +47,25 @@ function AuthQuerySync({ onOpen }: { onOpen: (errorCode?: string) => void }) {
 export function AuthDialogProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [errorCode, setErrorCode] = useState<string>()
+  const [callbackPath, setCallbackPath] = useState<string>()
   const isDesktop = useMediaQuery("(min-width: 640px)", true)
 
-  const openAuth = useCallback((code?: string) => {
+  const openAuth = useCallback((code?: string, path?: string) => {
     setErrorCode(code)
+    setCallbackPath(path)
     setOpen(true)
   }, [])
-  const value = useMemo(() => ({ openAuth: () => openAuth() }), [openAuth])
+  const value = useMemo(
+    () => ({ openAuth: (options?: { callbackPath?: string }) => openAuth(undefined, options?.callbackPath) }),
+    [openAuth],
+  )
 
   function onOpenChange(next: boolean) {
     setOpen(next)
-    if (!next) setErrorCode(undefined)
+    if (!next) {
+      setErrorCode(undefined)
+      setCallbackPath(undefined)
+    }
   }
 
   return (
@@ -73,7 +82,7 @@ export function AuthDialogProvider({ children }: { children: ReactNode }) {
               title={<DialogTitle className="font-heading text-xl font-bold tracking-tight">{authTitle}</DialogTitle>}
               description={<DialogDescription>{authSubtitle}</DialogDescription>}
             />
-            <AuthOptions errorCode={errorCode} />
+            <AuthOptions errorCode={errorCode} callbackPath={callbackPath} />
           </DialogContent>
         </Dialog>
       ) : (
@@ -84,7 +93,7 @@ export function AuthDialogProvider({ children }: { children: ReactNode }) {
                 title={<DrawerTitle className="text-xl font-bold tracking-tight">{authTitle}</DrawerTitle>}
                 description={<DrawerDescription className="text-muted-foreground">{authSubtitle}</DrawerDescription>}
               />
-              <AuthOptions errorCode={errorCode} />
+              <AuthOptions errorCode={errorCode} callbackPath={callbackPath} />
             </div>
           </DrawerContent>
         </Drawer>

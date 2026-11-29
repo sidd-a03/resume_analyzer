@@ -11,16 +11,18 @@ import { cn } from "@/lib/utils"
 /**
  * Any "Sign in" / "Get started" button. Visitors get the shared auth dialog; signed-in users get a
  * link to `signedInHref` instead (same look), so a CTA never asks someone to sign in twice.
+ * `callbackPath` is where visitors land after signing in (default /dashboard).
  */
 export function AuthTrigger({
   onClick,
   signedInHref = "/dashboard",
+  callbackPath,
   variant,
   size,
   className,
   children,
   ...props
-}: ComponentProps<typeof Button> & { signedInHref?: string }) {
+}: ComponentProps<typeof Button> & { signedInHref?: string; callbackPath?: string }) {
   const { data: session } = authClient.useSession()
   const { openAuth } = useAuthDialog()
 
@@ -40,7 +42,7 @@ export function AuthTrigger({
       className={className}
       onClick={(event) => {
         onClick?.(event)
-        openAuth()
+        openAuth({ callbackPath })
       }}
       {...props}
     >
