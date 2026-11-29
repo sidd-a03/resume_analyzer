@@ -19,10 +19,9 @@ const nextConfig: NextConfig = {
   },
   allowedDevOrigins: [process.env.IP_ADDRESS as string],
   images: {
-    // profile pictures from the OAuth providers
     remotePatterns: [
-      new URL("https://lh3.googleusercontent.com/**"),
-      new URL("https://avatars.githubusercontent.com/**"),
+      { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
+      { protocol: "https", hostname: "avatars.githubusercontent.com", pathname: "/**" },
     ],
   },
 };
