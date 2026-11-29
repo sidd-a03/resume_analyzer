@@ -13,17 +13,19 @@ export function PricingAction({ pack, featured }: { pack: CreditPack; featured: 
   const { data: session } = authClient.useSession()
   const variant = featured ? "default" : "outline"
   const className = "h-11 w-full rounded-lg"
+  // Signed in or not, the pack they picked ends up highlighted on /credits
+  const creditsHref = `/credits?pack=${pack.id}`
 
   if (session) {
     return (
-      <Link href={`/credits?pack=${pack.id}`} className={cn(buttonVariants({ size: "lg", variant }), className)}>
+      <Link href={creditsHref} className={cn(buttonVariants({ size: "lg", variant }), className)}>
         Buy {pack.name}
       </Link>
     )
   }
 
   return (
-    <AuthTrigger size="lg" variant={variant} className={className}>
+    <AuthTrigger size="lg" variant={variant} className={className} callbackPath={creditsHref}>
       Get {pack.name}
     </AuthTrigger>
   )
