@@ -4,13 +4,11 @@ import { Suspense } from "react"
 
 import { BuyPackButton } from "@/components/credits/buy-pack-button"
 import { LedgerHistory } from "@/components/credits/ledger-history"
-import { PaymentBanner } from "@/components/credits/payment-banner"
 import { PageHeader } from "@/components/shared/page-header"
 import { PricingCards } from "@/components/shared/pricing-cards"
 import { PricingUnavailable } from "@/components/shared/pricing-unavailable"
 import { pluralCredits } from "@/constants/analysis"
 import { pricingNote } from "@/constants/pricing"
-import { payments } from "@/constants/data"
 import { getCreditBalance, getCreditTransactions } from "@/lib/credits"
 import { getPricing } from "@/lib/pricing"
 import { requireUser } from "@/lib/session"
@@ -26,17 +24,11 @@ async function CreditsContent({ searchParams }: { searchParams: PageProps<"/cred
     getCreditTransactions(),
     getPricing(),
   ])
-  const paymentId = first(params.payment)
   // The landing page's pricing buttons link here with ?pack=
   const selectedPack = first(params.pack)
 
-  // TODO: serve payments from the backend
-  const payment = payments.find((p) => p.id === paymentId) ?? null
-
   return (
     <div className="flex flex-col gap-10">
-      {payment && <PaymentBanner payment={payment} />}
-
       <section aria-label="Balance" className="flex flex-col gap-1 rounded-xl border bg-card p-6 sm:flex-row sm:items-center sm:gap-6">
         <span className="grid size-12 shrink-0 place-items-center rounded-xl border bg-highlight/40">
           <Coins className="size-5" aria-hidden="true" />
