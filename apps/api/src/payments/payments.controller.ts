@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Session, type UserSession } from '@thallesp/nestjs-better-auth';
 import {
@@ -25,10 +25,5 @@ export class PaymentsController {
   @HttpCode(200)
   verify(@Session() session: UserSession, @Body({ schema: verifyPaymentSchema }) body: VerifyPaymentInput) {
     return this.paymentsService.verify(session.user.id, body);
-  }
-
-  @Get(':id')
-  get(@Session() session: UserSession, @Param('id', ParseUUIDPipe) id: string) {
-    return this.paymentsService.get(session.user.id, id);
   }
 }

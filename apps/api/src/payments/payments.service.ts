@@ -343,13 +343,6 @@ export class PaymentsService {
         });
     }
 
-    /** For the banner on /credits after checkout */
-    async get(userId: string, id: string): Promise<PaymentSummary> {
-        const payment = await this.prisma.payment.findUnique({ where: { id } });
-        if (!payment || payment.userId !== userId) throw new NotFoundException('Payment not found');
-        return this.summary(payment);
-    }
-
     /** Checkout's signature: HMAC-SHA256(order_id + "|" + payment_id, key_secret) */
     private signatureMatches(orderId: string, paymentId: string, signature: string) {
         return this.hmacMatches(`${orderId}|${paymentId}`, signature, this.keySecret!);
