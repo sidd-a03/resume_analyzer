@@ -13,6 +13,8 @@ export const envSchema = z.object({
 
     COOKIE_DOMAIN: optional,
 
+    KEEP_ALIVE_URL: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.url().optional()),
+
     OBSERVE_APP_KEY: optional,
     OBSERVE_APP_SECRET: optional,
 

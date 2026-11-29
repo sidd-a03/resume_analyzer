@@ -5,6 +5,7 @@ const configuration = () => {
     return {
         nodeEnv: env.NODE_ENV,
         port: env.PORT,
+        keepAliveUrl: env.KEEP_ALIVE_URL,
         frontendUrl: env.FRONTEND_URL,
         trustProxy: env.TRUST_PROXY,
         observe: {

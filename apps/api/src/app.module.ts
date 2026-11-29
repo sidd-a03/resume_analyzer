@@ -19,6 +19,8 @@ import { AnalysesModule } from './analyses/analyses.module.js';
 import { PricingModule } from './pricing/pricing.module.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { BullModule } from '@nestjs/bullmq';
+import { ScheduleModule } from '@nestjs/schedule';
+import { HealthModule } from './health/health.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -46,6 +48,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
     RateLimitModule,
 
+    ScheduleModule.forRoot(),
+
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService<AppConfig, true>) => ({
@@ -69,6 +73,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PricingModule,
 
     PaymentsModule,
+
+    HealthModule,
 
   ],
   controllers: [AppController],
