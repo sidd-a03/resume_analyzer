@@ -6,7 +6,7 @@ export type AnalysisTypeName = (typeof ANALYSIS_TYPES)[number];
 export const FREE_PREVIEWS_PER_DAY = 3;
 
 export const JOB_DESCRIPTION = { 
-    minChars: 100, 
+    minChars: 50, 
     maxChars: 8000 
 } as const;
 
