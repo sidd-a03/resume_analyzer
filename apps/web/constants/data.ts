@@ -1,139 +1,16 @@
 // Sample data for the signed-in pages until the API endpoints exist.
 // TODO: serve actual data from the backend and delete this file.
 
-import { sampleIssues, sampleJobMatch, sampleKeywords, sampleRewrite } from "@/constants/sample-data"
 import type {
   AbuseSignal,
   AdminAnalysis,
   AdminLedgerEntry,
-  AnalysisDetail,
   AnalysisSummary,
   AuditEntry,
-  FullReport,
   LedgerEntry,
-  Onboarding,
-  Payment,
-  PreviewReport,
-  ReportIssue,
-  Resume,
 } from "@/lib/types"
 
 
-export const onboarding: Omit<Onboarding, "welcomeClaimed"> = {
-  uploaded: true,
-  triedJobMatch: true,
-}
-
-const issues: ReportIssue[] = [
-  {
-    ...sampleIssues[0]!,
-    detail: "Recruiters skim for outcomes. Lead each bullet with what changed because of your work, with a number if you have one.",
-  },
-  {
-    ...sampleIssues[1]!,
-    detail: "Your projects use Next.js and Jest, but your skills list doesn't mention them, so keyword filters miss them.",
-  },
-  {
-    ...sampleIssues[2]!,
-    detail: "A long summary pushes your projects below the fold. Two or three lines about your focus is enough.",
-  },
-  {
-    title: "No links to your projects or GitHub",
-    detail: "Add a short link next to each project so reviewers can check your work in one click.",
-    severity: "medium",
-  },
-  {
-    title: "Dates use three different formats",
-    detail: 'Pick one format, for example "Jun 2025 - Present", and use it everywhere.',
-    severity: "low",
-  },
-]
-
-const fullReport: FullReport = {
-  kind: "full",
-  score: 82,
-  scoreLabel: "Strong start",
-  issues,
-  sections: [
-    {
-      name: "Summary",
-      status: "Needs work",
-      feedback: "Five lines that mostly repeat your skills list.",
-      suggestions: ["Cut it to two lines: your focus and what you're looking for.", 'Drop phrases like "hard-working team player".'],
-    },
-    {
-      name: "Experience",
-      status: "Good",
-      feedback: "Relevant internship, but the bullets describe duties instead of results.",
-      suggestions: ["Start each bullet with a strong verb.", "Add one number per bullet where you can: users, time saved, size."],
-    },
-    {
-      name: "Projects",
-      status: "Strong",
-      feedback: "Your strongest section. The fest website and the expense tracker show real, shipped work.",
-      suggestions: ["Move this section above Experience while you're a fresher."],
-    },
-    {
-      name: "Skills",
-      status: "Needs work",
-      feedback: "Missing tools you clearly used in your projects.",
-      suggestions: ["Add Next.js, Jest and GitHub Actions.", "Group skills: Languages, Frameworks, Tools."],
-    },
-    {
-      name: "Education",
-      status: "Good",
-      feedback: "Clear and complete.",
-      suggestions: ["Leave out your Class 10 marks once you have a degree listed."],
-    },
-    {
-      name: "Formatting",
-      status: "Strong",
-      feedback: "Single column, readable fonts, no tables or images. Easy for ATS software to parse.",
-      suggestions: [],
-    },
-  ],
-  keywords: sampleKeywords,
-  rewrites: [
-    sampleRewrite,
-    {
-      before: "Responsible for making the expense tracker app.",
-      after: "Built an expense tracker in React and Firebase used by 120+ classmates, with monthly charts and CSV export.",
-    },
-    {
-      before: "Helped the team with testing during the internship.",
-      after: "Wrote 40 Jest unit tests for the checkout flow during my internship, raising coverage from 52% to 81%.",
-    },
-  ],
-  jobMatch: null,
-}
-
-const jobMatchReport: FullReport = {
-  ...fullReport,
-  jobMatch: {
-    jobTitle: sampleJobMatch.jobTitle,
-    match: sampleJobMatch.match,
-    missing: sampleJobMatch.missing,
-    suggestions: [
-      sampleJobMatch.suggestion,
-      "Mention accessibility work explicitly, for example the keyboard navigation you added to the fest site.",
-    ],
-  },
-}
-
-// The API must strip locked content like this, so it never reaches the browser
-const previewReport: PreviewReport = {
-  kind: "preview",
-  score: 71,
-  scoreLabel: "Good start",
-  issues: issues.slice(0, 3),
-  locked: { issues: 2, sections: 6, rewrites: 3, keywords: 11 },
-}
-
-export const resumes: Resume[] = [
-  { id: "resume-1", fileName: "riya-kapoor-resume.pdf", sizeBytes: 182_000, pages: 1, createdAt: "2026-10-30T11:04:00.000Z" },
-  { id: "resume-2", fileName: "resume-scan-final.pdf", sizeBytes: 2_400_000, pages: 2, createdAt: "2026-10-29T09:39:00.000Z" },
-  { id: "resume-3", fileName: "resume-old.pdf", sizeBytes: 96_000, pages: 1, createdAt: "2026-10-27T18:11:00.000Z" },
-]
 
 export const analyses: AnalysisSummary[] = [
   {
@@ -174,28 +51,6 @@ export const analyses: AnalysisSummary[] = [
   },
 ]
 
-const summary = (id: string) => analyses.find((a) => a.id === id)!
-
-export const analysisDetails: Record<string, AnalysisDetail> = {
-  "sample-job-match": { ...summary("sample-job-match"), progressStep: 2, refunded: false, report: jobMatchReport },
-  "sample-full": { ...summary("sample-full"), progressStep: 2, refunded: false, report: fullReport },
-  "sample-failed": { ...summary("sample-failed"), progressStep: 2, refunded: true, report: null },
-  "sample-preview": { ...summary("sample-preview"), progressStep: 2, refunded: false, report: previewReport },
-  // Not in the list above, so nothing polls it. Open /analyses/sample-running to see the progress state.
-  "sample-running": {
-    id: "sample-running",
-    resumeId: "resume-1",
-    fileName: "riya-kapoor-resume.pdf",
-    type: "full",
-    status: "running",
-    score: null,
-    createdAt: "2026-11-01T08:00:00.000Z",
-    progressStep: 1,
-    refunded: false,
-    report: null,
-  },
-}
-
 export const ledger: LedgerEntry[] = [
   { id: "l5", createdAt: "2026-10-31T15:20:00.000Z", reason: "analysis", delta: -2, analysisId: "sample-job-match" },
   { id: "l4", createdAt: "2026-10-30T11:05:00.000Z", reason: "analysis", delta: -1, analysisId: "sample-full" },
@@ -205,11 +60,6 @@ export const ledger: LedgerEntry[] = [
 ]
 
 // Open /credits?payment=<id> to see each checkout state
-export const payments: Payment[] = [
-  { id: "sample-pending", packId: "standard", credits: 15, status: "pending" },
-  { id: "sample-failed", packId: "standard", credits: 15, status: "failed" },
-]
-
 export const abuseSignals: AbuseSignal[] = [
   {
     id: "sig_1",
