@@ -108,7 +108,7 @@ export default function AdminOverviewPage() {
     <div className="container-app">
       <PageHeader title="Overview" description="How ResumeLens is growing, and what needs a look." />
       <div className="mt-8">
-        <Suspense fallback={<div className="h-[36rem] animate-pulse rounded-xl border bg-card" aria-hidden="true" />}>
+        <Suspense fallback={<div className="h-144 animate-pulse rounded-xl border bg-card" aria-hidden="true" />}>
           <OverviewContent />
         </Suspense>
       </div>
