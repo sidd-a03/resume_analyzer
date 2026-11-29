@@ -1,4 +1,4 @@
-import { Lock, Target } from "lucide-react"
+import { Lock, Target, Zap } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { UnlockButton } from "@/components/analysis/unlock-button"
@@ -124,6 +124,17 @@ export function FullReportView({ report }: { report: FullReport }) {
     <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col gap-6">
         <ScoreCard score={report.score} label={report.scoreLabel} issueCount={report.issues.length} />
+        {report.quick && (
+          <p role="note" className="flex items-start gap-2 rounded-xl border border-dashed bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
+            <Zap aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>
+              <span className="font-medium text-foreground">Quick review.</span> Our main reviewer was busy, so a lighter
+              one wrote this report. It may catch fewer issues than usual.
+              {!!report.creditsReturned &&
+                ` We've returned ${report.creditsReturned} ${report.creditsReturned === 1 ? "credit" : "credits"} to your balance.`}
+            </span>
+          </p>
+        )}
         <Panel title="Top issues">
           <IssueList issues={report.issues} />
         </Panel>
