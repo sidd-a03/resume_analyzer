@@ -1,34 +1,28 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
-import { InjectQueue } from '@nestjs/bullmq';
-import type { Queue } from 'bullmq';
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { Prisma } from '@repo/database';
 import { PrismaService } from '../common/prisma/prisma.service.js';
 import {
-    MAINTENANCE_QUEUE,
     TEXT_CLEANUP_BATCH,
-    TEXT_CLEANUP_EVERY_MS,
+    TEXT_CLEANUP_CRON,
     TEXT_CLEANUP_GRACE_MS,
-    TEXT_CLEANUP_JOB,
     TEXT_CLEANUP_MAX_BATCHES,
-    TEXT_CLEANUP_SCHEDULER_ID,
 } from './resume-retention.constants.js';
 
 
 @Injectable()
-export class ResumeRetentionService implements OnModuleInit {
+export class ResumeRetentionService {
     private readonly logger = new Logger(ResumeRetentionService.name);
 
-    constructor(
-        private readonly prisma: PrismaService,
-        @InjectQueue(MAINTENANCE_QUEUE) private readonly queue: Queue,
-    ) {}
+    constructor(private readonly prisma: PrismaService) {}
 
-    async onModuleInit() {
-        await this.queue.upsertJobScheduler(
-            TEXT_CLEANUP_SCHEDULER_ID,
-            { every: TEXT_CLEANUP_EVERY_MS },
-            { name: TEXT_CLEANUP_JOB, opts: { removeOnComplete: true, removeOnFail: 100 } },
-        );
+    @Cron(CronExpression.EVERY_HOUR, { name: TEXT_CLEANUP_CRON })
+    async runCleanup() {
+        try {
+            await this.clearExpiredText();
+        } catch (error) {
+            this.logger.error(`Resume text cleanup failed: ${error instanceof Error ? error.message : String(error)}`);
+        }
     }
 
     async clearExpiredText() {

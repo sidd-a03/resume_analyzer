@@ -1,9 +1,4 @@
-export const MAINTENANCE_QUEUE = 'maintenance';
-
-export const TEXT_CLEANUP_JOB = 'resume-text-cleanup';
-export const TEXT_CLEANUP_SCHEDULER_ID = 'resume-text-cleanup';
-
-export const TEXT_CLEANUP_EVERY_MS = 60 * 60 * 1000;
+export const TEXT_CLEANUP_CRON = 'resume-text-cleanup';
 
 export const TEXT_CLEANUP_BATCH = 500;
 
