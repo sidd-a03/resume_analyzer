@@ -43,6 +43,8 @@ export interface JobMatch {
 
 export interface FullReport {
   kind: "full"
+  quick?: boolean
+  creditsReturned?: number
   score: number
   scoreLabel: string
   issues: ReportIssue[]
