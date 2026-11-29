@@ -1,4 +1,3 @@
-import type { PackId } from "@repo/validation"
 import type { Severity } from "@/constants/sample-data"
 
 export type AnalysisType = "preview" | "full" | "job_match"
@@ -82,13 +81,6 @@ export interface LedgerEntry {
   reason: LedgerReason
   delta: number
   analysisId: string | null
-}
-
-export interface Payment {
-  id: string
-  packId: PackId
-  credits: number
-  status: "pending" | "paid" | "failed"
 }
 
 export interface Onboarding {
