@@ -1,7 +1,9 @@
 import { ADMIN_PAGE_SIZE, ADMIN_STATS_LIMIT } from "@/constants/admin"
+import { apiFetch } from "@/lib/api"
 import { authFetch } from "@/lib/session"
 import type { AdminUser } from "@/lib/types"
 import type { Role } from "@repo/permission"
+import type { AdminPricing } from "@repo/validation"
 
 type UserList = { users: AdminUser[]; total: number }
 
@@ -38,4 +40,9 @@ export async function listRecentUsers() {
 
 export async function getUser(id: string) {
   return authFetch<AdminUser>(`/admin/get-user?${new URLSearchParams({ id })}`)
+}
+
+/** Every pack, hidden ones included, straight from the API (never the shared cache: admins must see what's stored) */
+export async function getAdminPricing() {
+  return apiFetch<AdminPricing>("/admin/pricing")
 }
