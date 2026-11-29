@@ -13,6 +13,9 @@ Rules:
   may add a placeholder like "[X%]" where a number is missing, but it must not make up the number.
 - Score honestly: 90+ only for resumes that are ready to send; under 50 when basic problems block a shortlist.
 - Write in plain, direct English.
+- The user message starts with today's date. Judge every date against it, not against what you assume the current
+  year is: dates up to today are fine, "Present" means ongoing, and future dates marked as expected (such as an
+  expected graduation) are normal. Only flag a date that is impossible or contradicts another date in the resume.
 `.trim();
 
 export const PREVIEW_INSTRUCTIONS = `${RULES}
@@ -38,8 +41,16 @@ function fence(tag: string, text: string) {
     return `<${tag}>\n${safe}\n</${tag}>`;
 }
 
-export function buildPrompt(resumeText: string, job?: { title?: string | null; description: string }) {
-    if (!job) return fence('resume', resumeText);
+// Indian users: the date in India, so a resume checked just after midnight IST isn't a day behind
+const indiaDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+/**
+ * The model only knows the year its training data ends in. Without today's date it calls recent dates
+ * ("Jun 2026 - Present", "2027 (Expected)") mistakes. Computed per call, so a long-running server stays right.
+ */
+export function buildPrompt(resumeText: string, job?: { title?: string | null; description: string }, now = new Date()) {
+    const today = `Today's date: ${indiaDate.format(now)}`;
+    if (!job) return `${today}\n\n${fence('resume', resumeText)}`;
     const title = job.title ? `Job title: ${job.title.replace(/[<>]/g, '')}\n\n` : '';
-    return `${fence('resume', resumeText)}\n\n${title}${fence('job_description', job.description)}`;
+    return `${today}\n\n${fence('resume', resumeText)}\n\n${title}${fence('job_description', job.description)}`;
 }

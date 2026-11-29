@@ -55,23 +55,61 @@ export class AnalysisRunner {
             resumeText: a.resume.textContent,
             jobTitle: a.jobTitle,
             jobDescription: a.jobDescription,
+        })
+        .catch((error: unknown) => {
+            // The AI layer already retried and tried the fallback model. Running the whole job again 15s later
+            // only doubles the wait, so fail now: the processor refunds right away.
+            if (error instanceof AiModelError) {
+                this.logger.warn(`AI unavailable for analysis ${a.id}: ${error.message}`);
+                throw new UnrecoverableError('AI_UNAVAILABLE');
+            }
+            throw error;
         });
 
-        await this.prisma.analysis.update({
-            where: { 
-                id: a.id 
-            },
-            data: {
-                status: 'SUCCEEDED',
-                progressStep: 2,
-                result: out.report,
-                score: out.score,
-                model: out.model,
-                inputTokens: out.usage.inputTokens,
-                outputTokens: out.usage.outputTokens,
-                error: null,
-                completedAt: new Date(),
-            },
+        // A quick review (the lighter fallback model answered) costs half, rounded down: the rest goes back
+        const creditsReturned = out.report.kind === 'full' && out.report.quick ? Math.ceil(a.creditsSpent / 2) : 0;
+        const report = creditsReturned ? { ...out.report, creditsReturned } : out.report;
+
+        await this.prisma.$transaction(async (tx) => {
+            await tx.analysis.update({
+                where: { 
+                    id: a.id 
+                },
+                data: {
+                    status: 'SUCCEEDED',
+                    progressStep: 2,
+                    result: report,
+                    score: out.score,
+                    model: out.model,
+                    inputTokens: out.usage.inputTokens,
+                    outputTokens: out.usage.outputTokens,
+                    error: null,
+                    completedAt: new Date(),
+                },
+            });
+
+            if (!creditsReturned) return;
+
+            // @@unique([analysisId, reason]) allows one REFUND per analysis, so a rerun can't return credits twice
+            await tx.creditTransaction.create({
+                data: { 
+                    userId: a.userId, 
+                    delta: creditsReturned, 
+                    reason: 'REFUND', 
+                    analysisId: a.id 
+                },
+            });
+
+            await tx.credit.update({ 
+                where: { 
+                    userId: a.userId 
+                }, 
+                data: { 
+                    balance: { 
+                        increment: creditsReturned 
+                    } 
+                } 
+            });
         });
     }
 

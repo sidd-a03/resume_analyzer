@@ -20,12 +20,15 @@ const clampCount = (n: number) => Math.max(0, Math.round(n));
 @Injectable()
 export class ResumeAnalyzer {
     private readonly configured: boolean;
+    private readonly fullModel: string;
 
     constructor(
         private readonly ai: AiService,
         config: ConfigService<AppConfig, true>,
     ) {
-        this.configured = Boolean(config.getOrThrow('gemini', { infer: true }).apiKey);
+        const gemini = config.getOrThrow('gemini', { infer: true });
+        this.configured = Boolean(gemini.apiKey);
+        this.fullModel = gemini.fullModel;
     }
 
     async analyze(input: AnalyzeInput) {
@@ -84,6 +87,7 @@ export class ResumeAnalyzer {
         const score = clampScore(r.score);
         const report = {
             kind: 'full' as const,
+            quick: res.model.modelId !== this.fullModel,
             score,
             scoreLabel: scoreLabel(score),
             issues: r.issues.slice(0, L.issues),

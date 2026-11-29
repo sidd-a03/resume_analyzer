@@ -2,7 +2,9 @@ import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BullModule } from '@nestjs/bullmq';
 import { AiModule } from '@nestjs/ai';
+import { ResilienceTimeoutError } from '@nestjs/resilience';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { APICallError } from 'ai';
 import { PrismaModule } from '../common/prisma/prisma.module.js';
 import { PricingModule } from '../pricing/pricing.module.js';
 import type { AppConfig } from '../config/configuration.js';
@@ -14,6 +16,10 @@ import { AnalysisRunner } from './analysis-runner.service.js';
 import { ResumeAnalyzer } from './resume-analyzer.service.js';
 
 const usageLogger = new Logger('AiUsage');
+
+
+const retryUnlessTimeout = (error: unknown) =>
+  !(error instanceof ResilienceTimeoutError) && APICallError.isInstance(error) && error.isRetryable;
 
 @Module({
   imports: [
@@ -43,17 +49,29 @@ const usageLogger = new Logger('AiUsage');
             full: { 
               model: google(gemini.fullModel), 
               maxOutputTokens: 8_000, 
-              temperature: 0.2 
+              temperature: 0.2,
+              timeout: '60s',
+              fallback: 'fullFallback',
+            },
+
+            fullFallback: {
+              model: google(gemini.fallbackModel),
+              maxOutputTokens: 8_000,
+              temperature: 0.2,
+              timeout: '45s',
             },
           },
           defaults: { 
             timeout: '90s', 
             retry: { 
-              attempts: 3 
+              attempts: 2,
+              retryIf: retryUnlessTimeout,
             } 
           },
           onUsage: (e) =>
-            usageLogger.log(`${e.label} ${e.model.modelId}: ${e.usage.inputTokens} in / ${e.usage.outputTokens} out, ${e.durationMs}ms`),
+            usageLogger.log(
+              `${e.label} ${e.model.modelId}${e.fallback ? ' (fallback)' : ''}: ${e.usage.inputTokens} in / ${e.usage.outputTokens} out, ${e.durationMs}ms`,
+            ),
         };
       },
     }),
