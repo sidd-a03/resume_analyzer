@@ -38,9 +38,10 @@ export const envSchema = z.object({
     WELCOME_DAILY_CAP: z.coerce.number().int().nonnegative().default(200),
     RETENTION_DAYS: z.coerce.number().int().positive().default(7),
 
-    REDIS_HOST: required,
-    REDIS_PORT: z.coerce.number().int().positive(),
-    REDIS_PASSWORD: required,
+    REDIS_URL: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.url().optional()),
+    REDIS_HOST: optional,
+    REDIS_PORT: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.coerce.number().int().positive().optional()),
+    REDIS_PASSWORD: optional,
     
     QUEUE_PREFIX: z.string().trim().min(1).default('bull'),
 
@@ -48,6 +49,9 @@ export const envSchema = z.object({
     GEMINI_MODEL_PREVIEW: z.string().trim().min(1).default('gemini-flash-lite-latest'),
     GEMINI_MODEL_FULL: z.string().trim().min(1).default('gemini-flash-latest'),
     GEMINI_MODEL_FALLBACK: z.string().trim().min(1).default('gemini-flash-lite-latest'),
+}).refine((env) => env.REDIS_URL || (env.REDIS_HOST && env.REDIS_PORT), {
+    message: 'set REDIS_URL, or REDIS_HOST and REDIS_PORT',
+    path: ['REDIS_URL'],
 });
 
 export type Env = z.infer<typeof envSchema>;

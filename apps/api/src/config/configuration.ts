@@ -1,4 +1,28 @@
-import { validateEnv } from './env.js';
+import { validateEnv, type Env } from './env.js';
+
+// The fields both ioredis and BullMQ accept (their own option types don't match each other)
+interface RedisConnection {
+    host?: string;
+    port?: number;
+    username?: string;
+    password?: string;
+    tls?: object;
+}
+
+function redisOptions(env: Env): RedisConnection {
+    if (env.REDIS_URL) {
+        const url = new URL(env.REDIS_URL);
+        return {
+            host: url.hostname,
+            port: Number(url.port) || 6379,
+            username: decodeURIComponent(url.username) || undefined,
+            password: decodeURIComponent(url.password) || undefined,
+            // rediss:// (Upstash, most hosted Redis) means the connection must use TLS
+            ...(url.protocol === 'rediss:' && { tls: {} }),
+        };
+    }
+    return { host: env.REDIS_HOST, port: env.REDIS_PORT, password: env.REDIS_PASSWORD };
+}
 
 const configuration = () => {
     const env = validateEnv(process.env);
@@ -34,11 +58,7 @@ const configuration = () => {
             keyId: env.RAZORPAY_KEY_ID,
             keySecret: env.RAZORPAY_KEY_SECRET,
         },
-        redis: {
-            host: env.REDIS_HOST,
-            port: env.REDIS_PORT,
-            password: env.REDIS_PASSWORD,
-        },
+        redis: redisOptions(env),
         queuePrefix: env.QUEUE_PREFIX,
         retention: {
             days: env.RETENTION_DAYS,
