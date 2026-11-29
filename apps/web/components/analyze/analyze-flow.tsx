@@ -160,13 +160,17 @@ export function AnalyzeFlow({
               <Label htmlFor="jd" className="font-medium">
                 Job description
               </Label>
+              <p id="jd-hint" className="mt-1 text-sm text-muted-foreground">
+                Copy it from the job post you&apos;re applying to (LinkedIn, Naukri, the company&apos;s careers page).
+                Requirements and responsibilities matter most; you can skip the &ldquo;About us&rdquo; and benefits.
+              </p>
               <Textarea
                 id="jd"
                 value={jobDescription}
                 onChange={(event) => setJobDescription(event.target.value)}
                 maxLength={jobDescriptionLimits.max}
                 placeholder="Paste the full job description, including requirements and responsibilities."
-                aria-describedby="jd-count"
+                aria-describedby="jd-hint jd-count"
                 className="mt-2 min-h-40 bg-card"
               />
               <p id="jd-count" className="mt-1.5 flex justify-between font-mono text-xs text-muted-foreground">
