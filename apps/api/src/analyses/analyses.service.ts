@@ -11,6 +11,7 @@ import {
     ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
+import { Interval } from '@nestjs/schedule';
 import { Prisma } from '@repo/database';
 import { FREE_PREVIEWS_PER_DAY, type HistoryQuery, type StartAnalysisInput } from '@repo/validation';
 import type { Queue } from 'bullmq';
@@ -23,12 +24,12 @@ import {
     PROMPT_VERSION,
     STUCK_AFTER_MS,
     SWEEP_EVERY_MS,
-    SWEEP_JOB,
     type AnalyzeJobData,
 } from './analysis.constants.js';
 import { AnalysisRunner } from './analysis-runner.service.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const SWEEPER = 'analysis-sweeper';
 
 class InsufficientCreditsError extends Error {}
 
@@ -55,8 +56,7 @@ export class AnalysesService implements OnModuleInit {
     ) {}
 
     async onModuleInit() {
-        // Upsert, so every API instance can call it on startup without creating duplicates
-        await this.queue.upsertJobScheduler('analysis-sweeper', { every: SWEEP_EVERY_MS }, { name: SWEEP_JOB });
+        await this.queue.removeJobScheduler(SWEEPER);
     }
 
     async start(userId: string, input: StartAnalysisInput) {
@@ -261,6 +261,7 @@ export class AnalysesService implements OnModuleInit {
         return { ...rest, fileName: resume.fileName, report: result };
     }
 
+    @Interval(SWEEPER, SWEEP_EVERY_MS)
     async sweepStuck() {
         const stuck = await this.prisma.analysis.findMany({
             where: { 

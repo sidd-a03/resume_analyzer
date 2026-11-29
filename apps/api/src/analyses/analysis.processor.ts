@@ -1,24 +1,34 @@
 import { Logger } from '@nestjs/common';
 import { OnWorkerEvent, Processor, WorkerHost } from '@nestjs/bullmq';
 import type { Job } from 'bullmq';
-import { ANALYSIS_QUEUE, ANALYZE_JOB, SWEEP_JOB, WORKER_CONCURRENCY, type AnalyzeJobData } from './analysis.constants.js';
+import {
+    ANALYSIS_QUEUE,
+    ANALYZE_JOB,
+    STALLED_CHECK_MS,
+    WORKER_CONCURRENCY,
+    WORKER_DRAIN_DELAY_S,
+    type AnalyzeJobData,
+} from './analysis.constants.js';
 import { AnalysisRunner, errorCode } from './analysis-runner.service.js';
-import { AnalysesService } from './analyses.service.js';
 
-@Processor(ANALYSIS_QUEUE, { concurrency: WORKER_CONCURRENCY })
+@Processor(ANALYSIS_QUEUE, {
+    concurrency: WORKER_CONCURRENCY,
+    drainDelay: WORKER_DRAIN_DELAY_S,
+    stalledInterval: STALLED_CHECK_MS,
+})
 export class AnalysisProcessor extends WorkerHost {
     private readonly logger = new Logger(AnalysisProcessor.name);
 
     constructor(
         private readonly runner: AnalysisRunner,
-        private readonly analyses: AnalysesService,
     ) {
         super();
     }
 
     async process(job: Job<AnalyzeJobData>) {
-        if (job.name === SWEEP_JOB) return this.analyses.sweepStuck();
-        
+        // Skips any leftover job from the old BullMQ sweeper
+        if (job.name !== ANALYZE_JOB) return;
+
         return this.runner.run(job.data.analysisId);
     }
 
