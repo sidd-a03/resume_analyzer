@@ -50,6 +50,7 @@ const configuration = () => {
             apiKey: env.GEMINI_API_KEY,
             previewModel: env.GEMINI_MODEL_PREVIEW,
             fullModel: env.GEMINI_MODEL_FULL,
+            fallbackModel: env.GEMINI_MODEL_FALLBACK,
         },
     };
 };

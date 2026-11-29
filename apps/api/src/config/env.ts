@@ -45,6 +45,7 @@ export const envSchema = z.object({
     GEMINI_API_KEY: optional,
     GEMINI_MODEL_PREVIEW: z.string().trim().min(1).default('gemini-flash-lite-latest'),
     GEMINI_MODEL_FULL: z.string().trim().min(1).default('gemini-flash-latest'),
+    GEMINI_MODEL_FALLBACK: z.string().trim().min(1).default('gemini-flash-lite-latest'),
 });
 
 export type Env = z.infer<typeof envSchema>;
