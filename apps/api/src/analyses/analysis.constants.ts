@@ -8,7 +8,7 @@ export type AnalyzeJobData = {
     analysisId: string 
 };
 
-export const PROMPT_VERSION = '2026-11-v1';
+export const PROMPT_VERSION = '2026-11-v2';
 
 export const ANALYZE_JOB_OPTIONS: JobsOptions = {
     attempts: 2,
