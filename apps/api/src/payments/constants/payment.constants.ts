@@ -13,3 +13,14 @@ export const CONFIRM_LATER = "We couldn't confirm your payment yet. If money lef
 export const toId = (pack: CreditPack) => pack.toLowerCase() as PackId
 export const toEnum = (id: PackId) => id.toUpperCase() as CreditPack;
 export const toStatus = (status: 'PENDING' | 'PAID' | 'FAILED') => status.toLowerCase() as PaymentStatus;
+
+/**
+ * Deletes the lock only if it still holds our token. Runs inside Redis as one step, so nothing can take
+ * the lock between the check and the delete.
+ */
+export const RELEASE_LOCK_SCRIPT = `
+if redis.call('get', KEYS[1]) == ARGV[1] then
+    return redis.call('del', KEYS[1])
+end
+return 0
+`;
