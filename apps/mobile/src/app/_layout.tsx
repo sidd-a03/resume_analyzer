@@ -5,6 +5,7 @@ import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
 import { useEffect, useRef } from "react"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
+import { KeyboardProvider } from "react-native-keyboard-controller"
 
 import { sheetOptions } from "@/components/ui/sheet"
 import { authClient } from "@/lib/auth-client"
@@ -49,26 +50,29 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider value={navigationTheme}>
-          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.background },
-            }}
-          >
-            <Stack.Protected guard={!!session}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="sign-out" options={sheetOptions(colors)} />
-            </Stack.Protected>
-            <Stack.Protected guard={!session}>
-              <Stack.Screen name="sign-in" />
-              <Stack.Screen name="sign-in-options" options={sheetOptions(colors)} />
-            </Stack.Protected>
-          </Stack>
-        </ThemeProvider>
-      </QueryClientProvider>
+      <KeyboardProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider value={navigationTheme}>
+            <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.background },
+              }}
+            >
+              <Stack.Protected guard={!!session}>
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="analysis/[id]" />
+                <Stack.Screen name="sign-out" options={sheetOptions(colors)} />
+              </Stack.Protected>
+              <Stack.Protected guard={!session}>
+                <Stack.Screen name="sign-in" />
+                <Stack.Screen name="sign-in-options" options={sheetOptions(colors)} />
+              </Stack.Protected>
+            </Stack>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   )
 }
