@@ -22,6 +22,7 @@ model User {
   updatedAt           DateTime            @updatedAt
   sessions            Session[]
   accounts            Account[]
+  passkeys            Passkey[]
   phoneNumber         String?
   phoneNumberVerified Boolean?
   role                String?
@@ -263,6 +264,25 @@ model Account {
   @@unique([userId, providerId])
   @@index([userId])
   @@map("account")
+}
+
+model Passkey {
+  id           String    @id
+  name         String?
+  publicKey    String
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialID String
+  counter      Int
+  deviceType   String
+  backedUp     Boolean
+  transports   String?
+  aaguid       String?
+  createdAt    DateTime? @default(now())
+
+  @@unique([credentialID])
+  @@index([userId])
+  @@map("passkey")
 }
 
 model Verification {
