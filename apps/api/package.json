@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.114",
+    "@better-auth/expo": "1.7.14",
     "@better-auth/passkey": "1.7.14",
     "@better-auth/prisma-adapter": "^1.7.14",
     "@nestjs/ai": "^0.0.2",

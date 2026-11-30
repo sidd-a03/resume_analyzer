@@ -4,6 +4,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin, captcha, lastLoginMethod, oneTap, phoneNumber } from "better-auth/plugins";
 import { getAuthenticatorName, passkey } from "@better-auth/passkey";
+import { expo } from "@better-auth/expo";
 import { prisma } from "@repo/database";
 import { v7 as uuidv7 } from "uuid";
 import { e164PhoneSchema } from "@repo/validation";
@@ -16,6 +17,9 @@ function passkeyNameFromUserAgent(userAgent: string | null | undefined) {
     if (!platform) return undefined;
     return `Passkey on ${platform === "CrOS" ? "ChromeOS" : platform}`;
 }
+
+
+const APP_ORIGIN = "resumelens://";
 
 const OTP_QUOTA = { windowMs: 60 * 60 * 1000, perUser: 5, perNumber: 5 };
 
@@ -119,7 +123,7 @@ function authOptions(config: ConfigService<AppConfig, true>) {
         },
         secret: env.secret,
         baseURL: env.url,
-        trustedOrigins: [frontendUrl],
+        trustedOrigins: [frontendUrl, APP_ORIGIN],
         onAPIError: {
             errorURL: `${frontendUrl}/?auth=1`,
         },
@@ -153,6 +157,7 @@ function authOptions(config: ConfigService<AppConfig, true>) {
         },
         plugins: [
             lastLoginMethod(),
+            expo(),
             admin({
                 ac,
                 roles: { regular: regularRole, admin: adminRole, superadmin: superadminRole },
@@ -192,7 +197,7 @@ function authOptions(config: ConfigService<AppConfig, true>) {
             passkey({
                 rpID: new URL(frontendUrl).hostname,
                 rpName: "ResumeLens",
-                origin: frontendUrl,
+                origin: [frontendUrl, ...env.passkeyAndroidOrigins],
                 registration: {
                     afterVerification: ({ ctx, verification }) => ({
                         name:

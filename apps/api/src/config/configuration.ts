@@ -44,6 +44,7 @@ const configuration = () => {
             url: env.BETTER_AUTH_URL,
             clientIpHeader: env.CLIENT_IP_HEADER,
             cookieDomain: env.COOKIE_DOMAIN,
+            passkeyAndroidOrigins: env.PASSKEY_ANDROID_ORIGINS?.split(",").map((o) => o.trim()).filter(Boolean) ?? [],
             google: { 
                 clientId: env.GOOGLE_CLIENT_ID, 
                 clientSecret: env.GOOGLE_CLIENT_SECRET 
