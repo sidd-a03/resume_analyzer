@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
+import { useLayoutEffect } from "react"
 import { toast } from "sonner"
 
 import { ApiError } from "@/lib/api-client"
@@ -19,7 +20,7 @@ export function useStartAnalysis({ onResumeGone }: { onResumeGone?: () => void }
   const router = useRouter()
   const queryClient = useQueryClient()
 
-  return useMutation({
+  const mutation = useMutation({
     mutationFn: startAnalysis,
     
     onSuccess: (analysis) => {
@@ -47,4 +48,9 @@ export function useStartAnalysis({ onResumeGone }: { onResumeGone?: () => void }
       toast.error(error.message)
     },
   })
+
+  const { reset } = mutation
+  useLayoutEffect(() => reset, [reset])
+
+  return mutation
 }
