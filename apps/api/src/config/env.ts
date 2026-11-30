@@ -17,6 +17,7 @@ export const envSchema = z.object({
     // passkeys created in the app are accepted. Android reports these instead of a web origin.
     PASSKEY_ANDROID_ORIGINS: optional,
 
+    EXPO_ACCESS_TOKEN: optional,
     KEEP_ALIVE_URL: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.url().optional()),
 
     OBSERVE_APP_KEY: optional,

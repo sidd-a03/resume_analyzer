@@ -30,6 +30,7 @@ const configuration = () => {
         nodeEnv: env.NODE_ENV,
         port: env.PORT,
         keepAliveUrl: env.KEEP_ALIVE_URL,
+        expoAccessToken: env.EXPO_ACCESS_TOKEN,
         frontendUrl: env.FRONTEND_URL,
         trustProxy: env.TRUST_PROXY,
         observe: {
