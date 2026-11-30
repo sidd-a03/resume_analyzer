@@ -2,7 +2,8 @@ import type { ConfigService } from "@nestjs/config";
 import { betterAuth, BetterAuthOptions } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import { admin, captcha, lastLoginMethod, phoneNumber } from "better-auth/plugins";
+import { admin, captcha, lastLoginMethod, oneTap, phoneNumber } from "better-auth/plugins";
+import { passkey } from "@better-auth/passkey";
 import { prisma } from "@repo/database";
 import { v7 as uuidv7 } from "uuid";
 import { e164PhoneSchema } from "@repo/validation";
@@ -46,6 +47,8 @@ function authOptions(config: ConfigService<AppConfig, true>) {
             customRules: {
                 '/get-session': false,
                 '/sign-in/social': { window: 60, max: 10 },
+                '/one-tap/callback': { window: 60, max: 10 },
+                '/passkey/verify-authentication': { window: 60, max: 10 },
                 '/phone-number/send-otp': { window: 60, max: 3 },
             },
         },
@@ -173,6 +176,16 @@ function authOptions(config: ConfigService<AppConfig, true>) {
                 provider: "cloudflare-turnstile",
                 secretKey: env.turnstileSecretKey,
                 endpoints: ['/sign-in/social', '/phone-number/send-otp'],
+            }),
+            
+            oneTap({
+                clientId: env.google.clientId
+            }),
+
+            passkey({
+                rpID: new URL(frontendUrl).hostname,
+                rpName: "ResumeLens",
+                origin: frontendUrl,
             })
         ]
     } satisfies BetterAuthOptions;
