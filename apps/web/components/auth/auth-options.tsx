@@ -1,11 +1,12 @@
 "use client"
 
-import { AlertCircle, Info, Loader2 } from "lucide-react"
+import { AlertCircle, Info, KeyRound, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
 import { OAuthButton } from "@/components/auth/oauth-button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
 import { captchaHeaders, TurnstileWidget, useTurnstile } from "@/components/widget/turnstile-widget"
 import { authClient, socialProviders, type SocialProvider } from "@/lib/auth-client"
 
@@ -29,7 +30,7 @@ function noticeForErrorCode(code: string): Notice {
 
 /** Provider buttons, error state and small print. Shared by the dialog and the drawer. */
 export function AuthOptions({ callbackPath = "/dashboard", errorCode }: { callbackPath?: string; errorCode?: string }) {
-  const [pending, setPending] = useState<SocialProvider | null>(null)
+  const [pending, setPending] = useState<SocialProvider | "passkey" | null>(null)
   const [notice, setNotice] = useState<Notice | null>(errorCode ? noticeForErrorCode(errorCode) : null)
   const [lastUsed] = useState(() => authClient.getLastUsedLoginMethod())
   const { ref: captchaRef, token, setToken, needsInteraction, setNeedsInteraction, reset: resetCaptcha } = useTurnstile()
@@ -58,6 +59,27 @@ export function AuthOptions({ callbackPath = "/dashboard", errorCode }: { callba
     }
   }
 
+  // No Turnstile here: a passkey is already proof of a person with a device, and the API rate-limits attempts.
+  async function signInWithPasskey() {
+    setPending("passkey")
+    setNotice(null)
+    const result = await authClient.signIn.passkey()
+
+    if (result.error) {
+      setPending(null)
+      // Closing the browser's passkey sheet is not an error worth shouting about
+      if ("code" in result.error && result.error.code === "AUTH_CANCELLED") return
+      setNotice({
+        title: "Couldn't sign in with a passkey",
+        description:
+          "No passkey for this site was found, or it couldn't be verified. Sign in with Google or GitHub, then add a passkey in Settings.",
+        tone: "error",
+      })
+      return
+    }
+    window.location.href = new URL(callbackPath, window.location.origin).toString()
+  }
+
   return (
     <div className="flex flex-col gap-3">
       {socialProviders.map((provider) => (
@@ -70,6 +92,30 @@ export function AuthOptions({ callbackPath = "/dashboard", errorCode }: { callba
           onClick={signIn}
         />
       ))}
+
+      <div className="relative">
+        <Button
+          type="button"
+          variant="ghost"
+          size="lg"
+          disabled={pending !== null}
+          aria-busy={pending === "passkey"}
+          aria-describedby={lastUsed === "passkey" ? "passkey-last-used" : undefined}
+          onClick={signInWithPasskey}
+          className="h-11 w-full justify-center gap-3 rounded-xl text-[0.95rem]"
+        >
+          {pending === "passkey" ? <Loader2 className="size-5 animate-spin" /> : <KeyRound className="size-5" />}
+          Sign in with a passkey
+        </Button>
+        {lastUsed === "passkey" && (
+          <span
+            id="passkey-last-used"
+            className="pointer-events-none absolute -top-2.5 right-3 rounded-md bg-foreground px-2 py-0.5 text-[11px] leading-4 font-medium text-background shadow-sm"
+          >
+            Last used
+          </span>
+        )}
+      </div>
 
       <TurnstileWidget
         ref={captchaRef}
