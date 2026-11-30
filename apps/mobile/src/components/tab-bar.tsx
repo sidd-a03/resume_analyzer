@@ -3,6 +3,7 @@ import { History, House, ScanSearch, Settings2, type LucideIcon } from "lucide-r
 import { PressableScale } from "pressto"
 import { useState } from "react"
 import { StyleSheet, View } from "react-native"
+import { useKeyboardState } from "react-native-keyboard-controller"
 import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
@@ -43,6 +44,9 @@ export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
     width: tabWidth,
     transform: [{ translateX: withSpring(state.index * tabWidth, { damping: 20, stiffness: 220, mass: 0.7 }) }],
   }))
+  // While typing, the floating bar would sit on the keyboard and cover the field being edited
+  const keyboardOpen = useKeyboardState((keyboard) => keyboard.isVisible)
+  if (keyboardOpen) return null
 
   return (
     <>
