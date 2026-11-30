@@ -3,12 +3,19 @@ import { betterAuth, BetterAuthOptions } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin, captcha, lastLoginMethod, oneTap, phoneNumber } from "better-auth/plugins";
-import { passkey } from "@better-auth/passkey";
+import { getAuthenticatorName, passkey } from "@better-auth/passkey";
 import { prisma } from "@repo/database";
 import { v7 as uuidv7 } from "uuid";
 import { e164PhoneSchema } from "@repo/validation";
 import { ac, adminRole, regularRole, superadminRole } from "./permission.js";
 import type { AppConfig } from "../../config/configuration.js";
+
+/** "Passkey on Android" etc. from the browser's user agent, for authenticators that don't identify themselves */
+function passkeyNameFromUserAgent(userAgent: string | null | undefined) {
+    const platform = ["Android", "iPhone", "iPad", "Mac", "Windows", "Linux", "CrOS"].find((p) => userAgent?.includes(p));
+    if (!platform) return undefined;
+    return `Passkey on ${platform === "CrOS" ? "ChromeOS" : platform}`;
+}
 
 const OTP_QUOTA = { windowMs: 60 * 60 * 1000, perUser: 5, perNumber: 5 };
 
@@ -186,6 +193,13 @@ function authOptions(config: ConfigService<AppConfig, true>) {
                 rpID: new URL(frontendUrl).hostname,
                 rpName: "ResumeLens",
                 origin: frontendUrl,
+                registration: {
+                    afterVerification: ({ ctx, verification }) => ({
+                        name:
+                            getAuthenticatorName(verification.registrationInfo?.aaguid) ??
+                            passkeyNameFromUserAgent(ctx.headers?.get("user-agent")),
+                    }),
+                },
             })
         ]
     } satisfies BetterAuthOptions;
