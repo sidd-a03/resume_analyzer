@@ -65,3 +65,15 @@ export async function requireAdmin() {
 export async function listLinkedAccounts() {
   return (await authFetch<LinkedAccount[]>("/list-accounts")) ?? []
 }
+
+export type UserPasskey = {
+  id: string
+  name: string | null
+  createdAt: string
+  deviceType: string
+  backedUp: boolean
+}
+
+export async function listPasskeys() {
+  return (await authFetch<UserPasskey[]>("/passkey/list-user-passkeys")) ?? []
+}
