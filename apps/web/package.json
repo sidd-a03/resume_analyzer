@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@better-auth/passkey": "1.7.14",
     "@marsidev/react-turnstile": "^1.6.3",
     "@repo/permission": "workspace:*",
     "@repo/validation": "workspace:*",

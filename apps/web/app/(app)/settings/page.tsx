@@ -6,20 +6,27 @@ import { AppearanceCard } from "@/components/settings/appearance-card"
 import { ConnectedAccounts } from "@/components/settings/connected-accounts"
 import { DataPrivacy } from "@/components/settings/data-privacy"
 import { LinkResultToast } from "@/components/settings/link-result-toast"
+import { PasskeysCard } from "@/components/settings/passkeys-card"
 import { ProfileCard } from "@/components/settings/profile-card"
-import { listLinkedAccounts, requireUser } from "@/lib/session"
+import { listLinkedAccounts, listPasskeys, requireUser } from "@/lib/session"
 import { first } from "@/lib/utils"
 
 export const metadata: Metadata = { title: "Settings" }
 
 async function SettingsContent({ searchParams }: { searchParams: PageProps<"/settings">["searchParams"] }) {
-  const [user, accounts, params] = await Promise.all([requireUser(), listLinkedAccounts(), searchParams])
+  const [user, accounts, passkeys, params] = await Promise.all([
+    requireUser(),
+    listLinkedAccounts(),
+    listPasskeys(),
+    searchParams,
+  ])
 
   return (
     <div className="flex flex-col gap-6">
       <LinkResultToast linked={first(params.linked)} provider={first(params.provider)} error={first(params.error)} />
       <ProfileCard user={user} />
       <ConnectedAccounts accounts={accounts} />
+      <PasskeysCard passkeys={passkeys} />
       <AppearanceCard />
       <DataPrivacy />
     </div>
