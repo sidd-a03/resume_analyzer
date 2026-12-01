@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 
 import { sheetOptions } from "@/components/ui/sheet"
+import { usePushNotifications } from "@/hooks/use-push-notifications"
 import { authClient } from "@/lib/auth-client"
 import { queryClient } from "@/lib/queries"
 import { fontAssets, useTheme } from "@/theme"
@@ -19,6 +20,7 @@ export default function RootLayout() {
   const { data: session, isPending } = authClient.useSession()
   const { colors, scheme } = useTheme()
   const userId = useRef<string | null>(null)
+  usePushNotifications(session?.user.id)
 
   // Never show one account's cached data to the next one: drop it when an account signs out (or is swapped).
   // Not on sign-in: the cache is empty then, and clearing it would orphan the queries the new tabs just started,
