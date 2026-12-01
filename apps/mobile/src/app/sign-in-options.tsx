@@ -56,8 +56,15 @@ export default function SignInOptionsSheet() {
       // expo-better-auth-passkey: a closed prompt is ERROR_CEREMONY_ABORTED; AUTH_CANCELLED means it failed
       const { code, message } = result.error as { code?: string; message?: string }
       if (code === "ERROR_CEREMONY_ABORTED") return
+      const dev = __DEV__ ? ` (${code}: ${message})` : ""
+      // The phone still offered a passkey the account no longer has (removed in Settings; the phone keeps its copy)
+      if (code === "PASSKEY_NOT_FOUND") {
+        return setError(
+          `That passkey was removed from your account. Delete it from your phone's password manager (Samsung Pass or Google Password Manager), then sign in with Google or GitHub.${dev}`,
+        )
+      }
       setError(
-        `Couldn't sign in with a passkey. If this phone has none for ResumeLens, sign in with Google or GitHub, then add one in Settings.${__DEV__ ? ` (${code}: ${message})` : ""}`,
+        `Couldn't sign in with a passkey. If this phone has none for ResumeLens, sign in with Google or GitHub, then add one in Settings.${dev}`,
       )
     }
   }

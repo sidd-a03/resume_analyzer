@@ -69,6 +69,16 @@ export function AuthOptions({ callbackPath = "/dashboard", errorCode }: { callba
       setPending(null)
       // Closing the browser's passkey sheet is not an error worth shouting about
       if ("code" in result.error && result.error.code === "AUTH_CANCELLED") return
+      // The browser still offered a passkey the account no longer has (removed in Settings; the device keeps its copy)
+      if ("code" in result.error && result.error.code === "PASSKEY_NOT_FOUND") {
+        setNotice({
+          title: "That passkey was removed",
+          description:
+            "It's no longer on your account. Delete it from your password manager, then sign in with Google or GitHub.",
+          tone: "error",
+        })
+        return
+      }
       setNotice({
         title: "Couldn't sign in with a passkey",
         description:
