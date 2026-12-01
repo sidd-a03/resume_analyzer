@@ -3,7 +3,7 @@ import { useFonts } from "expo-font"
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from "expo-router"
 import * as SplashScreen from "expo-splash-screen"
 import { StatusBar } from "expo-status-bar"
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { KeyboardProvider } from "react-native-keyboard-controller"
 
@@ -31,7 +31,12 @@ export default function RootLayout() {
     userId.current = id
   }, [session?.user.id])
 
-  const ready = (fontsLoaded || fontError) && !isPending
+  // Wait for fonts and the first session check only once, behind the splash screen. better-auth flips `isPending` back
+  // to true on every re-check while signed out (right after sign-in or sign-out), and returning null then unmounted the
+  // whole app, so it flashed and mounted again
+  const [booted, setBooted] = useState(false)
+  const ready = booted || ((fontsLoaded || fontError) && !isPending)
+  if (ready && !booted) setBooted(true)
   useEffect(() => {
     if (ready) void SplashScreen.hideAsync()
   }, [ready])
