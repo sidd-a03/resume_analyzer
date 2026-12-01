@@ -44,3 +44,7 @@ example
 
 # Firebase service-account keys (upload to expo.dev, never commit)
 *firebase-adminsdk*.json
+
+# apk
+*.apk
+*.apk.sha256
