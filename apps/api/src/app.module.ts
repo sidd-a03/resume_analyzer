@@ -21,6 +21,7 @@ import { PaymentsModule } from './payments/payments.module.js';
 import { BullModule } from '@nestjs/bullmq';
 import { ScheduleModule } from '@nestjs/schedule';
 import { HealthModule } from './health/health.module.js';
+import { PushModule } from './push/push.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -75,6 +76,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PaymentsModule,
 
     HealthModule,
+    PushModule,
 
   ],
   controllers: [AppController],

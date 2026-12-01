@@ -45,6 +45,7 @@
     "ai": "^7.0.166",
     "better-auth": "^1.7.14",
     "bullmq": "^6.5.4",
+    "expo-server-sdk": "^8.0.0",
     "file-type": "^22.3.0",
     "ioredis": "6.0.0",
     "razorpay": "^2.9.8",
