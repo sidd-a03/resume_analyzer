@@ -3,8 +3,14 @@ import { AiModelError, AiOutputError } from '@nestjs/ai';
 import { Prisma } from '@repo/database';
 import { UnrecoverableError } from 'bullmq';
 import { PrismaService } from '../common/prisma/prisma.service.js';
+import { PushService } from '../push/push.service.js';
 import { ResumeAnalyzer } from './resume-analyzer.service.js';
 
+const typeLabel = { 
+    PREVIEW: 'Free preview', 
+    FULL: 'Full analysis', 
+    JOB_MATCH: 'Job match' 
+} as const;
 
 export function errorCode(error: unknown) {
     if (error instanceof UnrecoverableError) return error.message; // already a code, e.g. TEXT_EXPIRED
@@ -20,6 +26,7 @@ export class AnalysisRunner {
     constructor(
         private readonly prisma: PrismaService,
         private readonly analyzer: ResumeAnalyzer,
+        private readonly push: PushService,
     ) {}
 
     async run(analysisId: string) {
@@ -111,6 +118,13 @@ export class AnalysisRunner {
                 } 
             });
         });
+
+        // push notification in every device
+        void this.push.notifyUser(a.userId, {
+            title: 'Your resume review is ready',
+            body: `${typeLabel[a.type]}: ${out.score}/100. Tap to see what to fix.`,
+            url: `/analysis/${a.id}`,
+        });
     }
 
     async failAndRefund(analysisId: string, code: string) {
@@ -142,6 +156,13 @@ export class AnalysisRunner {
         });
 
         this.logger.warn(`Analysis ${analysisId} failed: ${code}`);
+
+        void this.push.notifyUser(a.userId, {
+            title: 'Your analysis failed',
+            body: a.creditsSpent > 0 ? 'Your credits are refunded. Tap to try again.' : 'Tap to try again.',
+            url: `/analysis/${analysisId}`,
+        });
+
         if (a.creditsSpent === 0) return;
 
         try {

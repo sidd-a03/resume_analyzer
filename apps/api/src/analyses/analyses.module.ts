@@ -7,6 +7,7 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { APICallError } from 'ai';
 import { PrismaModule } from '../common/prisma/prisma.module.js';
 import { PricingModule } from '../pricing/pricing.module.js';
+import { PushModule } from '../push/push.module.js';
 import type { AppConfig } from '../config/configuration.js';
 import { ANALYSIS_QUEUE } from './analysis.constants.js';
 import { AnalysesController } from './analyses.controller.js';
@@ -26,6 +27,8 @@ const retryUnlessTimeout = (error: unknown) =>
     PrismaModule,
 
     PricingModule,
+
+    PushModule,
 
     BullModule.registerQueue({ name: ANALYSIS_QUEUE }),
 
