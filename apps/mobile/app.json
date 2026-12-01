@@ -39,7 +39,6 @@
           }
         }
       ],
-      "react-native-liquid-glassmorphism",
       "expo-secure-store",
       [
         "expo-notifications",
