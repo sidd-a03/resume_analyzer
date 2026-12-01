@@ -34,3 +34,12 @@ A portfolio/hobby app. **Android is the target platform**; iOS only has to not b
 - Auth: better-auth's Expo client (`src/lib/auth-client.ts`) keeps the session cookie in SecureStore. API calls go
   through `apiFetch` in `src/lib/api.ts`, which attaches that cookie. Server data goes through TanStack Query.
 - `better-auth` and every `@better-auth/*` package must stay on the **same version as the API** (currently 1.7.14).
+
+## Push notifications
+- Expo Push Service (not EAS Build): the API sends with `expo-server-sdk` (`apps/api/src/push/`), Expo forwards to FCM.
+  Needs `google-services.json` (Firebase, package `in.achinta.resumelens`) via `android.googleServicesFile`, and
+  `extra.eas.projectId` in `app.json`; the FCM V1 service-account key is uploaded to the Expo project once.
+- `src/lib/push.ts`: permission is asked when the user starts an analysis (`prompt: true`), not at sign-in; after
+  sign-in it only registers if already allowed. The token is removed on sign-out (before `signOut()`, it needs the session).
+- Notifications carry no resume content or file name (they pass through Expo/Google and show on the lock screen):
+  only the analysis type, score and an in-app path in `data.url`, opened by `usePushNotifications`.
