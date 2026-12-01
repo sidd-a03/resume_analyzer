@@ -25,7 +25,8 @@ export async function apiFetch<T>(path: string, init?: { method?: "GET" | "POST"
 
   const body = (await res.json().catch(() => null)) as ErrorBody<T> | null
   if (!res.ok) throw new ApiError(res.status, errorMessage(body) ?? `Request failed (${res.status})`)
-  return (body as Envelope<T>).data
+
+  return (body as Envelope<T> | null)?.data as T
 }
 
 type ErrorBody<T> = Envelope<T> & { message?: string | string[] }
