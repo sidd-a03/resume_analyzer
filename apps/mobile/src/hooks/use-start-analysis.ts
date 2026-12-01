@@ -5,6 +5,7 @@ import { useCallback } from "react"
 
 import type { StartedAnalysis } from "@/lib/analysis"
 import { apiFetch, ApiError } from "@/lib/api"
+import { registerForPush } from "@/lib/push"
 import { queryClient } from "@/lib/queries"
 
 export type StartProblem = {
@@ -38,6 +39,8 @@ export function useStartAnalysis() {
       void queryClient.invalidateQueries({ queryKey: ["credits"] })
       void queryClient.invalidateQueries({ queryKey: ["analyses"] })
       router.push({ pathname: "/analysis/[id]", params: { id: analysis.id, ...(analysis.reused && { reused: "1" }) } })
+      // The moment "tell me when it's ready" makes sense: ask for notification permission (once; Android remembers)
+      void registerForPush({ prompt: true })
     },
     onError: (error) => {
       // Balance or price was out of date
