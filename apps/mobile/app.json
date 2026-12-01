@@ -20,7 +20,8 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "in.achinta.resumelens",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "versionCode": 1
     },
     "web": {
       "output": "server",
@@ -46,7 +47,8 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#D9480F"
         }
-      ]
+      ],
+      "./plugins/with-release-signing"
     ],
     "experiments": {
       "typedRoutes": true,
