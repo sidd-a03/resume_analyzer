@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "in.achinta.resumelens",
       "sha256_cert_fingerprints": [
-        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C"
+        "FA:C6:17:45:DC:09:03:78:6F:B9:ED:E6:2A:96:2B:39:9F:73:48:F0:BB:6F:89:9B:83:32:66:75:91:03:3B:9C",
+        "DF:B3:A1:6C:EB:D2:00:C5:B5:FE:AB:73:EB:95:58:64:01:5F:A8:7F:5F:25:2D:BB:8E:3A:76:D9:C5:DD:3E:AC"
       ]
     }
   }
