@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Firebase service-account keys (upload to expo.dev, never commit)
+*firebase-adminsdk*.json
