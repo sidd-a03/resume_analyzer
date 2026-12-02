@@ -5,10 +5,11 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { admin, captcha, lastLoginMethod, oneTap, phoneNumber } from "better-auth/plugins";
 import { getAuthenticatorName, passkey } from "@better-auth/passkey";
 import { expo } from "@better-auth/expo";
-import { prisma } from "@repo/database";
+import { prisma, type AuditAction } from "@repo/database";
 import { v7 as uuidv7 } from "uuid";
 import { e164PhoneSchema } from "@repo/validation";
 import { ac, adminRole, regularRole, superadminRole } from "./permission.js";
+import { AuditActor, auditEntry } from "../audit/audit.js";
 import type { AppConfig } from "../../config/configuration.js";
 
 /** "Passkey on Android" etc. from the browser's user agent, for authenticators that don't identify themselves */
@@ -20,6 +21,44 @@ function passkeyNameFromUserAgent(userAgent: string | null | undefined) {
 
 
 const APP_ORIGIN = "resumelens://";
+
+const BAN_REASON_DEFAULT = "Spamming";
+const BAN_SECONDS_DEFAULT = 60 * 60 * 24; // 1 day
+
+const ADMIN_AUDIT_ACTIONS: Partial<Record<string, AuditAction>> = {
+    "/admin/ban-user": "USER_BAN",
+    "/admin/unban-user": "USER_UNBAN",
+    "/admin/set-role": "USER_SET_ROLE",
+    "/admin/impersonate-user": "USER_IMPERSONATE",
+    "/admin/remove-user": "USER_DELETE",
+    "/admin/revoke-user-session": "SESSION_REVOKE",
+    "/admin/revoke-user-sessions": "SESSION_REVOKE",
+};
+
+function banLength(seconds: number) {
+    const days = Math.round(seconds / 86_400);
+    if (days >= 1) return `for ${days} day${days === 1 ? "" : "s"}`;
+    const hours = Math.max(1, Math.round(seconds / 3600));
+    return `for ${hours} hour${hours === 1 ? "" : "s"}`;
+}
+
+function adminAuditDetail(path: string, body: Record<string, unknown>) {
+    switch (path) {
+        case "/admin/ban-user": {
+            const reason = typeof body.banReason === "string" && body.banReason ? body.banReason : BAN_REASON_DEFAULT;
+            const seconds = typeof body.banExpiresIn === "number" ? body.banExpiresIn : BAN_SECONDS_DEFAULT;
+            return `${reason} · ${banLength(seconds)}`;
+        }
+        case "/admin/set-role":
+            return `Now ${Array.isArray(body.role) ? body.role.join(", ") : String(body.role)}`;
+        case "/admin/revoke-user-session":
+            return "Signed out one session";
+        case "/admin/revoke-user-sessions":
+            return "Signed out everywhere";
+        default:
+            return undefined;
+    }
+}
 
 const OTP_QUOTA = { windowMs: 60 * 60 * 1000, perUser: 5, perNumber: 5 };
 
@@ -120,6 +159,37 @@ function authOptions(config: ConfigService<AppConfig, true>) {
                     }
                 }
             }),
+
+            after: createAuthMiddleware(async (ctx) => {
+                const action = ADMIN_AUDIT_ACTIONS[ctx.path];
+                if (!action || ctx.context.returned instanceof APIError) return; 
+                const session = await getSessionFromCtx(ctx);
+                if (!session) return;
+
+                const body = (ctx.body ?? {}) as Record<string, unknown>;
+                const targetId = typeof body.userId === "string" ? body.userId : null;
+
+                const Role = (session.user as { role?: string | null }).role
+
+                const auditActor: AuditActor = {
+                    id: session.user.id,
+                    email: session.user.email,
+                    role: Role
+                }
+
+                try {
+                    await prisma.auditLog.create({
+                        data: auditEntry(
+                            auditActor,
+                            action,
+                            targetId,
+                            adminAuditDetail(ctx.path, body),
+                        ),
+                    });
+                } catch (error) {
+                    console.error(`Audit log write failed for ${ctx.path}`, error);
+                }
+            }),
         },
         secret: env.secret,
         baseURL: env.url,
@@ -163,8 +233,8 @@ function authOptions(config: ConfigService<AppConfig, true>) {
                 roles: { regular: regularRole, admin: adminRole, superadmin: superadminRole },
                 defaultRole: "regular",
                 adminRoles: ["admin", "superadmin"],
-                defaultBanReason: "Spamming",
-                defaultBanExpiresIn: 60 * 60 * 24, // 1 day
+                defaultBanReason: BAN_REASON_DEFAULT,
+                defaultBanExpiresIn: BAN_SECONDS_DEFAULT,
                 bannedUserMessage: (user) => {
                     return user.banReason
                         ? `You have been banned. Reason: ${user.banReason}`
