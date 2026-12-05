@@ -8,8 +8,7 @@ import { StatTile } from "@/components/admin/stat-tile"
 import { PageHeader } from "@/components/shared/page-header"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { ADMIN_STATS_LIMIT } from "@/constants/admin"
-import { abuseSignals, adminAnalyses } from "@/constants/data"
-import { listRecentUsers } from "@/lib/admin"
+import { getAdminStats, listRecentUsers } from "@/lib/admin"
 import { roleSummaries } from "@/lib/admin-access"
 import { formatDate } from "@/lib/format"
 import { requireAdmin } from "@/lib/session"
@@ -21,14 +20,12 @@ const dayKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year
 
 async function OverviewContent() {
   const actor = await requireAdmin()
-  const { users, total } = await listRecentUsers()
+  const [{ users, total }, stats] = await Promise.all([listRecentUsers(), getAdminStats()])
 
   const today = dayKey.format(new Date())
   const month = today.slice(0, 7)
   const newThisMonth = users.filter((u) => dayKey.format(new Date(u.createdAt)).startsWith(month)).length
   const banned = users.filter((u) => u.banned).length
-  // TODO: serve actual data from the backend
-  const analysesThisMonth = adminAnalyses.filter((a) => a.createdAt.startsWith(month)).length
   const role = primaryRole(actor.role)
 
   return (
@@ -42,7 +39,7 @@ async function OverviewContent() {
           icon={Ban}
           hint={total > ADMIN_STATS_LIMIT ? `Among the newest ${ADMIN_STATS_LIMIT}` : undefined}
         />
-        <StatTile label="Analyses this month" value={analysesThisMonth} icon={Files} hint="Sample data" href="/admin/analyses" />
+        <StatTile label="Analyses this month" value={stats?.analysesThisMonth ?? "–"} icon={Files} />
       </div>
 
       <SignupsChart createdAt={users.map((u) => u.createdAt)} today={today} />
@@ -93,8 +90,10 @@ async function OverviewContent() {
           >
             <ShieldAlert className="mt-0.5 size-5 text-pen" aria-hidden="true" />
             <div>
-              <p className="font-semibold">{abuseSignals.length} abuse signals to review</p>
-              <p className="mt-1 text-sm text-muted-foreground">Shared phones, IPs and files across accounts.</p>
+              <p className="font-semibold">
+                {stats ? `${stats.abuseSignals} abuse signal${stats.abuseSignals === 1 ? "" : "s"} to review` : "Abuse review"}
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">Accounts sharing a network, a device or the same resume.</p>
             </div>
           </Link>
         </div>
