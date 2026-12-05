@@ -45,6 +45,6 @@ export function userGates(actor: Actor, target: { id: string; role: string | nul
 
 /** One line per role for the overview, so admins know what to ask a superadmin for. */
 export const roleSummaries = {
-  admin: "You can view everything, ban regular users and sign them out. Role changes, impersonation, deleting users or analyses and credit changes need a superadmin.",
-  superadmin: "You can do everything here, including changing roles, impersonating, deleting users and analyses, and granting or revoking credits.",
+  admin: "You can view everything, ban regular users and sign them out. Role changes, impersonation, deleting users and credit changes need a superadmin.",
+  superadmin: "You can do everything here, including changing roles, impersonating, deleting users, and granting or revoking credits.",
 } as const

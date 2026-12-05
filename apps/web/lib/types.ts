@@ -1,3 +1,5 @@
+import type { AbuseKind } from "@repo/validation"
+
 import type { Severity } from "@/constants/sample-data"
 
 export type AnalysisType = "preview" | "full" | "job_match"
@@ -91,11 +93,12 @@ export interface Onboarding {
   triedJobMatch: boolean
 }
 
-export type AbuseKind = "phone" | "ip" | "resume_hash" | "payment_card"
+export type { AbuseKind }
 
 export interface AbuseSignal {
   id: string
   kind: AbuseKind
+  /** The start of a hash (network, device or file), never the raw value */
   value: string
   count: number
   users: { id: string; email: string }[]
@@ -142,8 +145,11 @@ export type AuditAction =
 export interface AuditEntry {
   id: string
   createdAt: string
-  actor: { id: string; email: string; role: string }
+  /** id is null once that admin's account is deleted; email and role are kept as they were */
+  actor: { id: string | null; email: string; role: string }
   action: AuditAction
+  /** The user's email when the target is a user, otherwise an id or label like "pack:STARTER" */
   target: string
+  targetId: string | null
   detail: string | null
 }
