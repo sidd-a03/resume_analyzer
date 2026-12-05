@@ -11,8 +11,7 @@ import { StatusBadge, TypeBadge } from "@/components/shared/analysis-badges"
 import { UserAvatar } from "@/components/shared/user-avatar"
 import { Badge } from "@/components/ui/badge"
 import { ledgerReasons, pluralCredits } from "@/constants/analysis"
-import { adminAnalyses, adminLedger, userCreditBalances } from "@/constants/data"
-import { getUser } from "@/lib/admin"
+import { getUser, getUserOverview } from "@/lib/admin"
 import { gate, userGates } from "@/lib/admin-access"
 import { formatDate, formatDateTime } from "@/lib/format"
 import { requireAdmin } from "@/lib/session"
@@ -34,15 +33,13 @@ function Section({ title, children, action }: { title: string; children: React.R
 
 async function UserContent({ params }: { params: PageProps<"/admin/users/[id]">["params"] }) {
   const [actor, { id }] = await Promise.all([requireAdmin(), params])
-  const user = await getUser(id)
+  const [user, overview] = await Promise.all([getUser(id), getUserOverview(id)])
   if (!user) notFound()
 
   const role = primaryRole(user.role)
   const gates = userGates(actor, user)
-  // TODO: serve actual data from the backend
-  const analyses = adminAnalyses.filter((a) => a.user.id === user.id)
-  const ledger = adminLedger.filter((e) => e.user.id === user.id)
-  const balance = userCreditBalances[user.id] ?? 0
+  const analyses = overview?.analyses ?? []
+  const ledger = overview?.ledger ?? []
 
   return (
     <div className="flex flex-col gap-6">
@@ -88,7 +85,7 @@ async function UserContent({ params }: { params: PageProps<"/admin/users/[id]">[
         </div>
         <div>
           <dt className="text-muted-foreground">Credits</dt>
-          <dd className="mt-1 font-mono font-medium">{pluralCredits(balance)}</dd>
+          <dd className="mt-1 font-mono font-medium">{overview ? pluralCredits(overview.balance) : "Couldn't load"}</dd>
         </div>
         <div>
           <dt className="text-muted-foreground">User ID</dt>
@@ -107,15 +104,17 @@ async function UserContent({ params }: { params: PageProps<"/admin/users/[id]">[
           <UserSessionsList user={user} canRevoke={gates?.revoke.ok ?? false} />
         </Section>
 
-        <Section title="Credits" action={<AdjustCreditsDialog gate={gate(actor, { credits: ["grant", "revoke"] })} email={user.email} />}>
+        <Section title="Recent credit activity" action={<AdjustCreditsDialog gate={gate(actor, { credits: ["grant", "revoke"] })} email={user.email} />}>
           {ledger.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No credit activity. Sample data only covers a few users.</p>
+            <p className="text-sm text-muted-foreground">No credit activity yet.</p>
           ) : (
             <ul className="flex flex-col divide-y text-sm">
               {ledger.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-3 py-2">
                   <span className="text-muted-foreground">{formatDateTime(e.createdAt)}</span>
-                  <span className="truncate">{e.note ?? ledgerReasons[e.reason]}</span>
+                  <span className="min-w-0 flex-1 truncate" title={e.by ? `By ${e.by}` : undefined}>
+                    {e.note ?? ledgerReasons[e.reason]}
+                  </span>
                   <span className="font-mono font-semibold">{e.delta > 0 ? `+${e.delta}` : `−${Math.abs(e.delta)}`}</span>
                 </li>
               ))}
@@ -124,9 +123,9 @@ async function UserContent({ params }: { params: PageProps<"/admin/users/[id]">[
         </Section>
       </div>
 
-      <Section title="Analyses">
+      <Section title="Recent analyses">
         {analyses.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No analyses. Sample data only covers a few users.</p>
+          <p className="text-sm text-muted-foreground">No analyses yet.</p>
         ) : (
           <ul className="flex flex-col divide-y text-sm">
             {analyses.map((a) => (
