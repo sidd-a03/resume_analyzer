@@ -1,7 +1,6 @@
 import {
   Coins,
   FilePlus2,
-  Files,
   History,
   LayoutDashboard,
   ScrollText,
@@ -29,8 +28,6 @@ export const appNav: NavItem[] = [
 export const adminNav: NavItem[] = [
   { title: "Overview", href: "/admin", icon: LayoutDashboard },
   { title: "Users", href: "/admin/users", icon: Users },
-  { title: "Analyses", href: "/admin/analyses", icon: Files },
-  { title: "Credits", href: "/admin/credits", icon: Coins },
   { title: "Pricing", href: "/admin/pricing", icon: Tag },
   { title: "Abuse review", href: "/admin/abuse", icon: ShieldAlert },
   { title: "Audit log", href: "/admin/audit", icon: ScrollText },
