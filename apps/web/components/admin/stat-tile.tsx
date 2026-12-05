@@ -9,7 +9,8 @@ export function StatTile({
   href,
 }: {
   label: string
-  value: number
+  /** A string (e.g. "–") when the number couldn't be loaded */
+  value: number | string
   hint?: string
   icon: LucideIcon
   href?: string
@@ -20,7 +21,7 @@ export function StatTile({
         {label}
         <Icon className="size-4" aria-hidden="true" />
       </p>
-      <p className="mt-3 font-mono text-3xl font-semibold tracking-tight">{value.toLocaleString("en-IN")}</p>
+      <p className="mt-3 font-mono text-3xl font-semibold tracking-tight">{typeof value === "number" ? value.toLocaleString("en-IN") : value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </>
   )
