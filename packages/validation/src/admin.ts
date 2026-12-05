@@ -14,3 +14,11 @@ export const adjustCreditsSchema = z.object({
 });
 
 export type AdjustCreditsInput = z.input<typeof adjustCreditsSchema>;
+
+export type AdjustCreditsData = z.output<typeof adjustCreditsSchema>;
+
+export const ABUSE_KINDS = ["ip", "device", "resume"] as const;
+export type AbuseKind = (typeof ABUSE_KINDS)[number];
+
+export const abuseQuerySchema = z.object({ kind: z.enum(ABUSE_KINDS).optional() });
+export type AbuseQuery = z.output<typeof abuseQuerySchema>;
